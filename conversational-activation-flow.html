@@ -1,0 +1,441 @@
+<title>Conversational Activation Flow Case Study</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{ --ink:#17181B; --muted:#6B6E73; --accent:#4A63E8; --accent-soft:#B7C3F7; --bg:#FAFAFA; --card:#F3F2F7; }
+  *{box-sizing:border-box;} html,body{margin:0;padding:0;}
+  body{background:var(--bg); color:var(--ink); font-family:"DM Sans","Avenir Next","Avenir",system-ui,sans-serif; -webkit-font-smoothing:antialiased;}
+  img{max-width:100%;display:block;} a{color:inherit;} button{font:inherit;}
+  .wrap{max-width:1040px; margin:0 auto; padding:0 1.5rem;}
+  .eyebrow{text-transform:uppercase; letter-spacing:.1em; font-size:.74rem; font-weight:600; color:var(--accent);}
+  .topbar{display:flex; align-items:center; justify-content:space-between; width:100%; max-width:1040px; margin:0 auto; padding:2rem 1.5rem 1.5rem;}
+  .back{font-size:.88rem; font-weight:600; color:var(--muted); text-decoration:none;}
+  .back:hover{color:var(--ink);}
+  .word{font-weight:700; font-size:.95rem;}
+  .shot{border-radius:16px; overflow:hidden; background:var(--card); box-shadow:0 1px 2px rgba(0,0,0,.06); transition:transform .35s cubic-bezier(.2,.7,.3,1), box-shadow .35s ease;}
+  .shot img{width:100%; display:block;}
+  .shot.is-interactive{position:relative; cursor:zoom-in;}
+  .shot.is-interactive:hover{transform:translateY(-4px); box-shadow:0 18px 30px -12px rgba(23,24,27,.18);}
+  .cap{font-size:.82rem; color:var(--muted); margin:.7rem 0 0;}
+  .shot-expand{position:absolute; right:.8rem; bottom:.8rem; width:30px; height:30px; border-radius:50%; background:rgba(255,255,255,.92); display:flex; align-items:center; justify-content:center; box-shadow:0 1px 3px rgba(0,0,0,.15); opacity:0; transform:scale(.9); transition:opacity .2s ease, transform .2s ease;}
+  .shot-expand svg{width:14px; height:14px; color:var(--ink);}
+  .shot.is-interactive:hover .shot-expand{opacity:1; transform:scale(1);}
+
+  .hero{position:relative; width:100%; overflow:hidden;
+    background:
+      radial-gradient(55% 60% at 88% 10%, rgba(74,99,232,.10), transparent 60%),
+      radial-gradient(60% 55% at 6% 95%, rgba(74,99,232,.07), transparent 65%),
+      linear-gradient(180deg,#ffffff,var(--bg));
+  }
+  .hero-inner{max-width:1180px; margin:0 auto; padding:2.5rem 1.5rem 3rem; display:grid; grid-template-columns:1fr 340px; gap:3rem; align-items:center;}
+  .hero-title{font-weight:700; font-size:clamp(1.8rem,3.6vw,2.6rem); line-height:1.2; letter-spacing:-.01em; margin:.7rem 0 1rem; text-wrap:balance;}
+  .hero-sub{color:var(--muted); font-size:1rem; line-height:1.6; max-width:48ch; margin:0 0 2rem;}
+  .hero-meta{display:flex; flex-wrap:wrap; gap:2rem;}
+  .hero-meta-item{min-width:120px;}
+  .hero-meta-label{font-size:.7rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:0 0 .3rem;}
+  .hero-meta-value{font-weight:600; font-size:.9rem;}
+  @media (max-width:860px){ .hero-inner{grid-template-columns:1fr; padding-top:1.5rem;} .quiz-mock{order:-1; max-width:280px; margin:0 auto 1rem;} }
+
+  /* ---------- the quiz mock: built, not screenshotted — real copy from the actual quiz ---------- */
+  .quiz-mock{background:#fff; border-radius:22px; padding:1.6rem 1.5rem; box-shadow:0 20px 45px -20px rgba(23,24,27,.25); height:390px; display:flex; flex-direction:column;}
+  .quiz-dots{display:flex; gap:.4rem; margin-bottom:1.3rem; flex:none;}
+  .quiz-dot{width:8px; height:8px; border-radius:50%; background:#e2e2e2; box-sizing:border-box; transition:background .3s ease, border .3s ease;}
+  .quiz-dot.is-done{background:#17181B;}
+  .quiz-dot.is-active{background:#fff; border:2px solid #17181B;}
+  .quiz-label{font-size:.68rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-bottom:.9rem; flex:none;}
+  .quiz-cat-view, .quiz-q-view{flex:1; display:flex; flex-direction:column; min-height:0;}
+  .quiz-cat-view.is-hidden, .quiz-q-view.is-hidden{display:none;}
+  .quiz-cat-row{display:flex; gap:.6rem; flex:1; align-items:stretch;}
+  .quiz-cat-card{flex:1; border:1.5px solid #D9D9D9; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.6rem; padding:.8rem .4rem; opacity:.55; transition:opacity .3s ease, border-color .3s ease;}
+  .quiz-cat-card svg{width:34px; height:34px; flex:none;}
+  .quiz-cat-card span{font-size:.78rem; font-weight:600; color:var(--ink);}
+  .quiz-cat-card.is-picked{opacity:1; border-color:#17181B; border-width:2px;}
+  .quiz-q{font-weight:700; font-size:1.1rem; line-height:1.35; margin:0 0 1.2rem; min-height:3rem; transition:opacity .3s ease; text-wrap:balance; flex:none;}
+  .quiz-pills{display:flex; flex-wrap:wrap; align-content:flex-start; gap:.5rem; flex:1;}
+  .quiz-pill{border:1.5px solid #D9D9D9; border-radius:999px; padding:.5rem 1rem; font-size:.85rem; color:var(--muted); height:fit-content; transition:border-color .3s ease, background .3s ease, color .3s ease, opacity .3s ease, transform .3s ease; opacity:0; transform:translateY(4px);}
+  .quiz-pill.is-shown{opacity:1; transform:translateY(0);}
+  .quiz-pill.is-picked{background:#17181B; border-color:#17181B; color:#fff; font-weight:600;}
+  .quiz-fade{transition:opacity .25s ease;}
+  @media (prefers-reduced-motion: reduce){ .quiz-q, .quiz-pill, .quiz-dot, .quiz-cat-card{transition:none;} }
+
+  .section{padding:3.2rem 0;}
+  .h2{font-weight:700; font-size:1.4rem; margin:.6rem 0 1rem; letter-spacing:-.01em;}
+  .p{line-height:1.7; max-width:68ch; color:var(--ink); margin:0 0 1rem;}
+  .p-muted{color:var(--muted);}
+  .goals{display:flex; flex-direction:column; gap:1rem; margin-top:1.2rem;}
+  .goal{display:flex; gap:1rem; align-items:flex-start;}
+  .goal-mark{width:7px; height:7px; border-radius:50%; background:var(--accent); margin-top:.55rem; flex:none;}
+  .goal p{margin:0; max-width:62ch;}
+  .steps{display:flex; flex-direction:column; gap:1.6rem; margin-top:1.4rem;}
+  .step{display:grid; grid-template-columns:40px 1fr; gap:1rem;}
+  .step-num{font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums;}
+  .step-title{font-weight:600; margin:0 0 .3rem;}
+  .step-desc{color:var(--muted); line-height:1.6; font-size:.95rem; max-width:62ch; margin:0;}
+  .decisions{display:flex; flex-direction:column; gap:1.8rem; margin-top:1.2rem;}
+  .decision-title{font-weight:600; font-size:1.02rem; margin:0 0 .4rem;}
+  .decision-desc{color:var(--muted); line-height:1.65; max-width:64ch; margin:0;}
+  .decision-demo{margin-top:1rem; background:var(--card); border-radius:12px; padding:1rem 1.1rem; max-width:64ch;}
+  .demo-brand-row{display:flex; flex-wrap:wrap; gap:.5rem;}
+  .demo-pill{border:1.5px solid #D9D9D9; border-radius:999px; padding:.4rem .9rem; font-size:.8rem; color:#8a8a8a; background:#fff; transition:color .4s ease, border-color .4s ease, font-weight .4s ease;}
+  .demo-pill.is-active{border-color:#17181B; border-width:2px; color:#17181B; font-weight:600;}
+  .demo-progress-row{display:flex; align-items:center; gap:.7rem;}
+  .demo-dots{display:flex; gap:.4rem;}
+  .demo-dot{width:8px; height:8px; border-radius:50%; background:#e2e2e2; box-sizing:border-box; transition:background .3s ease, border .3s ease;}
+  .demo-dot.is-done{background:#17181B;}
+  .demo-dot.is-active{background:#fff; border:2px solid #17181B;}
+  .demo-label{font-size:.82rem; color:var(--muted); transition:opacity .3s ease;}
+  @media (prefers-reduced-motion: reduce){ .demo-pill, .demo-dot{transition:none;} }
+  .pair{display:flex; flex-direction:column; gap:1.8rem; margin-top:1.4rem;}
+  .pair-row{display:grid; grid-template-columns:1fr 1fr; gap:1.6rem;}
+  @media (max-width:760px){ .pair-row{grid-template-columns:1fr;} }
+  .finish-mock{background:#fff; border-radius:22px; padding:1.8rem 1.7rem; box-shadow:0 20px 45px -20px rgba(23,24,27,.25); max-width:420px; margin:1.6rem auto 0; height:270px; display:flex; flex-direction:column;}
+  .finish-q-view{flex:1; display:flex; flex-direction:column; transition:opacity .35s ease;}
+  .finish-done-view{flex:1; display:flex; flex-direction:column; justify-content:center; align-items:stretch; gap:1.1rem; transition:opacity .35s ease;}
+  .finish-q-view.is-hidden, .finish-done-view.is-hidden{display:none;}
+  .finish-thanks{font-weight:700; font-size:1.1rem; line-height:1.4; text-align:center; margin:0; text-wrap:balance;}
+  .finish-next{background:#17181B; color:#fff; font-weight:700; font-size:.88rem; text-align:center; border-radius:10px; padding:.85rem;}
+  @media (prefers-reduced-motion: reduce){ .finish-q-view, .finish-done-view{transition:none;} }
+  .outcomes-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:1rem; margin-top:1.2rem;}
+  .outcome-card{background:var(--card); border-radius:14px; padding:1.3rem 1.4rem; display:flex; flex-direction:column; gap:.4rem;}
+  .outcome-card strong{font-size:1rem; font-weight:700;}
+  .outcome-card span{color:var(--muted); font-size:.92rem; line-height:1.5;}
+  @media (max-width:640px){ .outcomes-grid{grid-template-columns:1fr;} }
+  .foot{padding:3.5rem 0 5rem; display:flex; justify-content:space-between; align-items:center;}
+  .next{font-weight:700; color:var(--accent); text-decoration:none;}
+  .reveal{opacity:0; transform:translateY(18px); transition:opacity .6s ease, transform .6s ease;}
+  .reveal.is-visible{opacity:1; transform:translateY(0);}
+  @media (prefers-reduced-motion: reduce){ .reveal{opacity:1; transform:none; transition:none;} .shot{transition:none;} }
+
+  .lightbox{position:fixed; inset:0; background:rgba(12,13,16,.86); display:flex; align-items:center; justify-content:center; padding:3vh 3vw; z-index:1000; opacity:0; pointer-events:none; transition:opacity .25s ease;}
+  .lightbox.is-open{opacity:1; pointer-events:auto;}
+  .lightbox img{max-width:94vw; max-height:92vh; border-radius:10px; box-shadow:0 20px 60px -20px rgba(0,0,0,.5);}
+  .lightbox-close{position:absolute; top:4vh; right:4vw; width:40px; height:40px; border-radius:50%; background:rgba(255,255,255,.12); border:none; color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center;}
+  .lightbox-close svg{width:18px; height:18px;}
+</style>
+
+<div class="topbar">
+  <a class="back" href="https://claude.ai/code/artifact/7b6bc812-0cce-48d5-a43f-425b5b1767a4">← Back to Work</a>
+  <span class="word">Connie Mach</span>
+</div>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <p class="eyebrow">Conversational Activation Flow · Haverdash</p>
+      <h1 class="hero-title">Turning a sizing survey into a conversation people complete.</h1>
+      <p class="hero-sub">A quiz that feels like a conversation, not a form — built to get people to a personalized closet in a seamless, enjoyable way.</p>
+      <div class="hero-meta">
+        <div class="hero-meta-item"><p class="hero-meta-label">Role</p><p class="hero-meta-value">Lead Designer</p></div>
+        <div class="hero-meta-item"><p class="hero-meta-label">Platform</p><p class="hero-meta-value">Haverdash</p></div>
+        <div class="hero-meta-item"><p class="hero-meta-label">Focus</p><p class="hero-meta-value">Activation &amp; Personalization</p></div>
+      </div>
+    </div>
+    <div class="quiz-mock" data-quiz>
+      <div class="quiz-dots" data-quiz-dots></div>
+      <div class="quiz-cat-view" data-quiz-catview>
+        <p class="quiz-label">Pick a category to start</p>
+        <div class="quiz-cat-row">
+          <div class="quiz-cat-card" data-cat="dress"><svg viewBox="0 0 48 48" fill="none" stroke="#17181B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 6 L21.5 15"/><path d="M29 6 L26.5 15"/><path d="M21.5 15 L24 18 L26.5 15"/><path d="M21.5 15 C21 18 17 20 15.5 28 L14 40 C14 41.5 15.3 42.5 17 42.5 L31 42.5 C32.7 42.5 34 41.5 34 40 L32.5 28 C31 20 27 18 26.5 15"/><path d="M19 24 L17.5 40 M24 22 L23.5 40 M29 24 L30.5 40"/></svg><span>Dresses</span></div>
+          <div class="quiz-cat-card" data-cat="tops"><svg viewBox="0 0 48 48" fill="none" stroke="#17181B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11 L13 14 C9.5 16 8.5 20 9.5 24.5 L14.5 22.5"/><path d="M30 11 L35 14 C38.5 16 39.5 20 38.5 24.5 L33.5 22.5"/><path d="M18 11 L14.5 15 L18 22 L18 39 C18 41 19.5 42.5 21.5 42.5 L26.5 42.5 C28.5 42.5 30 41 30 39 L30 22 L33.5 15 L30 11"/><path d="M24 14 L24 39"/><path d="M18 39 C20.5 40.5 27.5 40.5 30 39"/></svg><span>Tops</span></div>
+          <div class="quiz-cat-card" data-cat="bottoms"><svg viewBox="0 0 48 48" fill="none" stroke="#17181B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7 H33 V13 H15 Z"/><path d="M16 13 L18 42 L21.5 42 L23 20"/><path d="M32 13 L30 42 L26.5 42 L25 20"/><path d="M23 20 L24 24 L25 20"/></svg><span>Bottoms</span></div>
+        </div>
+      </div>
+      <div class="quiz-q-view is-hidden" data-quiz-qview>
+        <p class="quiz-label">Take a 1-minute style quiz</p>
+        <p class="quiz-q quiz-fade" data-quiz-q></p>
+        <div class="quiz-pills" data-quiz-opts></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+
+  <div class="section reveal">
+    <p class="eyebrow">Overview</p>
+    <h2 class="h2">The problem</h2>
+    <p class="p">Haverdash is a subscription closet — the pitch is "we'll send you things that actually fit, that you'll actually wear." Making good on that meant learning a lot about someone upfront: sizes across different brands, what they wear for what occasion, what they were hoping to get out of a closet they were renting instead of owning. Asked as a traditional survey, that's a long list of questions in a rigid format. The goal was to gather all of that in a way that felt seamless and enjoyable, instead of like paperwork.</p>
+    </div>
+
+  <div class="section reveal">
+    <p class="eyebrow">Goals</p>
+    <h2 class="h2">What the quiz needed to do</h2>
+    <div class="goals">
+      <div class="goal"><span class="goal-mark"></span><p>Feel like a conversation, not an intake form — one question at a time, instead of a long list of fields at once.</p></div>
+      <div class="goal"><span class="goal-mark"></span><p>Show people where they are and how much is left, so finishing felt achievable.</p></div>
+      <div class="goal"><span class="goal-mark"></span><p>Ask for sizing in a way people could actually answer — by the brands they already shop, not a generic size chart.</p></div>
+    </div>
+  </div>
+
+  <div class="section reveal">
+    <p class="eyebrow">Process</p>
+    <h2 class="h2">How I approached it</h2>
+    <p class="p">I started by looking at how other apps handled long onboarding flows — dating apps, subscription boxes, anything that needed a lot of information upfront. The pattern that worked was consistent: one question at a time, visible progress, and steady momentum toward completion.</p>
+    <div class="steps">
+      <div class="step"><span class="step-num">01</span><div><p class="step-title">Identify user needs &amp; personalization goals</p><p class="step-desc">Worked with product to pin down exactly what we needed to know — sizing, brand preference, occasion — without asking for more than we'd actually use.</p></div></div>
+      <div class="step"><span class="step-num">02</span><div><p class="step-title">Create a conversational flow</p><p class="step-desc">Rebuilt the rigid form into something that reads like dialogue: one question, a direct answer, then the next question — never a page of fields at once.</p></div></div>
+      <div class="step"><span class="step-num">03</span><div><p class="step-title">Implement progress tracking</p><p class="step-desc">Added a visible progress indicator so people always knew how much was left — the biggest lever against mid-quiz drop-off.</p></div></div>
+      <div class="step"><span class="step-num">04</span><div><p class="step-title">Smooth animations &amp; transitions</p><p class="step-desc">Tuned the transition between questions so advancing felt immediate and satisfying, not like waiting on a form to reload.</p></div></div>
+      <div class="step"><span class="step-num">05</span><div><p class="step-title">Measure impact &amp; iterate</p><p class="step-desc">Tracked completion (GAC) alongside direct feedback, and adjusted question order and copy based on where people actually dropped off.</p></div></div>
+    </div>
+  </div>
+
+  <div class="section reveal">
+    <p class="eyebrow">Key decisions</p>
+    <h2 class="h2">What I decided, and why</h2>
+    <div class="decisions">
+      <div>
+        <p class="decision-title">Sizing by brand, not by chart</p>
+        <p class="decision-desc">Instead of asking for a generic size, each question asked for a size in a brand someone already shops — "what size dresses do you wear in GAP?" People know that answer instantly; a universal size chart would have made them guess.</p>
+        <div class="decision-demo" data-demo-brand>
+          <div class="demo-brand-row">
+            <span class="demo-pill">GAP</span>
+            <span class="demo-pill">Something Navy</span>
+            <span class="demo-pill">Madewell</span>
+            <span class="demo-pill">VINCE</span>
+            <span class="demo-pill">Anthropologie</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <p class="decision-title">One question at a time, always visible progress</p>
+        <p class="decision-desc">It would have been faster to build this as a single scrollable form. Instead, each question stood on its own with its progress always visible — slower to move through, but it gave people a sense of accomplishment at each step instead of a long form to push through all at once.</p>
+        <div class="decision-demo" data-demo-progress>
+          <div class="demo-progress-row">
+            <div class="demo-dots"><span class="demo-dot"></span><span class="demo-dot"></span><span class="demo-dot"></span><span class="demo-dot"></span><span class="demo-dot"></span><span class="demo-dot"></span><span class="demo-dot"></span><span class="demo-dot"></span><span class="demo-dot"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section reveal">
+    <p class="eyebrow">Key screens</p>
+    <h2 class="h2">From last question to finish</h2>
+    <p class="p p-muted">The same card carries someone from their final question straight into saving their size profile.</p>
+    <div class="finish-mock" data-finish>
+      <div class="quiz-dots" data-finish-dots></div>
+      <div class="finish-q-view" data-finish-qview>
+        <p class="quiz-label">Take a 1-minute style quiz</p>
+        <p class="quiz-q">What size tops do you wear in Madewell?</p>
+        <div class="quiz-pills" data-finish-opts></div>
+      </div>
+      <div class="finish-done-view is-hidden" data-finish-doneview>
+        <p class="finish-thanks">Thanks! Create an account and save your size profile.</p>
+        <div class="finish-next">Next</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section reveal">
+    <p class="eyebrow">Impact</p>
+    <h2 class="h2">What changed</h2>
+    <p class="p">The revamped quiz measurably increased engagement — more people started it, and more people finished it, shown directly in a lift in GAC (Goal Achievement Completion). The conversational format reduced the friction that was quietly costing completions, and the resulting size profiles meant the collections people saw afterward actually fit.</p>
+    <div class="outcomes-grid">
+      <div class="outcome-card"><strong>Higher completion</strong><span>A measurable lift in GAC after the redesign.</span></div>
+      <div class="outcome-card"><strong>Less drop-off</strong><span>Progress tracking kept people moving instead of abandoning midway.</span></div>
+      <div class="outcome-card"><strong>Better-fitting recs</strong><span>More complete size profiles meant more personalized collections.</span></div>
+      <div class="outcome-card"><strong>Positive feedback</strong><span>The conversational tone was noticed and called out positively in user feedback.</span></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <a class="back" href="https://claude.ai/code/artifact/7b6bc812-0cce-48d5-a43f-425b5b1767a4">← Back to Work</a>
+    <a class="next" href="https://claude.ai/code/artifact/2fa66c10-fce4-4267-8c5d-bacaddb2f6df">Next project →</a>
+  </div>
+
+</main>
+
+<div class="lightbox" data-lightbox>
+  <button class="lightbox-close" data-lightbox-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+  <img data-lightbox-img src="" alt="">
+</div>
+
+<script>
+(function(){
+  var revealEls = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('is-visible'); io.unobserve(e.target); } });
+    }, { threshold: .12 });
+    revealEls.forEach(function(el){ io.observe(el); });
+  } else { revealEls.forEach(function(el){ el.classList.add('is-visible'); }); }
+  setTimeout(function(){ revealEls.forEach(function(el){ el.classList.add('is-visible'); }); }, 2000);
+
+  var lightbox = document.querySelector('[data-lightbox]');
+  if(lightbox){
+    var lbImg = lightbox.querySelector('[data-lightbox-img]');
+    Array.prototype.slice.call(document.querySelectorAll('[data-lightbox-trigger]')).forEach(function(t){
+      t.addEventListener('click', function(){
+        var img = t.querySelector('img');
+        if(img){ lbImg.src = img.src; lbImg.alt = img.alt; lightbox.classList.add('is-open'); document.body.style.overflow='hidden'; }
+      });
+    });
+    function closeLb(){ lightbox.classList.remove('is-open'); document.body.style.overflow=''; }
+    lightbox.querySelector('[data-lightbox-close]').addEventListener('click', closeLb);
+    lightbox.addEventListener('click', function(e){ if(e.target===lightbox) closeLb(); });
+    document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeLb(); });
+  }
+
+  /* quiz mock: real category cards + real questions from the actual quiz, looping */
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var quiz = document.querySelector('[data-quiz]');
+  if(quiz){
+    var dotsWrap = quiz.querySelector('[data-quiz-dots]');
+    var catView = quiz.querySelector('[data-quiz-catview]');
+    var qView = quiz.querySelector('[data-quiz-qview]');
+    var catCards = Array.prototype.slice.call(quiz.querySelectorAll('[data-cat]'));
+    var qEl = quiz.querySelector('[data-quiz-q]');
+    var optsWrap = quiz.querySelector('[data-quiz-opts]');
+    var stages = [
+      { cat: 'dress', q: 'What size dresses do you wear in GAP?', opts: ['XS','S','M','L','XL'], pick: 2 },
+      { cat: 'bottoms', q: 'What size bottoms do you wear in Something Navy?', opts: ['0','2','4','6','8','10','12','14','00'], pick: 4 },
+      { cat: 'tops', q: 'What size tops do you wear in Madewell?', opts: ['XS','S','M','L','XL'], pick: 1 }
+    ];
+    var total = stages.length;
+    for(var i=0;i<total;i++){
+      var d = document.createElement('span'); d.className='quiz-dot'; dotsWrap.appendChild(d);
+    }
+    var dots = Array.prototype.slice.call(dotsWrap.children);
+    var idx = 0, timer = null;
+
+    function renderDots(){
+      dots.forEach(function(d,i){
+        d.classList.toggle('is-done', i < idx);
+        d.classList.toggle('is-active', i === idx);
+      });
+    }
+    function showCat(stage){
+      catCards.forEach(function(c){ c.classList.toggle('is-picked', c.getAttribute('data-cat') === stage.cat); });
+      qView.classList.add('is-hidden');
+      catView.classList.remove('is-hidden');
+    }
+    function showQuestion(stage){
+      catView.classList.add('is-hidden');
+      qView.classList.remove('is-hidden');
+      qEl.style.opacity = 0;
+      optsWrap.innerHTML = '';
+      setTimeout(function(){
+        qEl.textContent = stage.q;
+        qEl.style.opacity = 1;
+        stage.opts.forEach(function(label, oi){
+          var o = document.createElement('div');
+          o.className = 'quiz-pill';
+          o.textContent = label;
+          optsWrap.appendChild(o);
+          setTimeout(function(){ o.classList.add('is-shown'); }, 90 + oi*55);
+        });
+        setTimeout(function(){
+          var picked = optsWrap.children[stage.pick];
+          if(picked) picked.classList.add('is-picked');
+        }, 90 + stage.opts.length*55 + 450);
+      }, 180);
+    }
+    function loop(){
+      var stage = stages[idx];
+      renderDots();
+      showCat(stage);
+      timer = setTimeout(function(){
+        showQuestion(stage);
+        timer = setTimeout(function(){
+          idx = (idx+1) % total;
+          loop();
+        }, 2700);
+      }, 1500);
+    }
+    if(reduced){
+      idx = 0;
+      renderDots();
+      showQuestion(stages[0]);
+    } else {
+      loop();
+    }
+  }
+
+  /* key decisions: brand-pill demo, cycling which brand is "selected" */
+  var brandDemo = document.querySelector('[data-demo-brand]');
+  if(brandDemo){
+    var bPills = Array.prototype.slice.call(brandDemo.querySelectorAll('.demo-pill'));
+    bPills.forEach(function(p,i){ p.classList.toggle('is-active', i === 0); });
+    if(!reduced && bPills.length){
+      var bi = 0;
+      setInterval(function(){
+        bi = (bi+1) % bPills.length;
+        bPills.forEach(function(p,i){ p.classList.toggle('is-active', i === bi); });
+      }, 1400);
+    }
+  }
+
+  /* key decisions: progress-dot demo, advancing one question at a time */
+  var progDemo = document.querySelector('[data-demo-progress]');
+  if(progDemo){
+    var pDots = Array.prototype.slice.call(progDemo.querySelectorAll('.demo-dot'));
+    var pi = 0;
+    function renderP(){
+      pDots.forEach(function(d,i){ d.classList.toggle('is-done', i < pi); d.classList.toggle('is-active', i === pi); });
+    }
+    renderP();
+    if(!reduced){
+      setInterval(function(){ pi = (pi+1) % pDots.length; renderP(); }, 650);
+    }
+  }
+
+  /* key screens: last question in the quiz, animating once to the finish state */
+  var finishEl = document.querySelector('[data-finish]');
+  if(finishEl){
+    var fDotsWrap = finishEl.querySelector('[data-finish-dots]');
+    var fQView = finishEl.querySelector('[data-finish-qview]');
+    var fDoneView = finishEl.querySelector('[data-finish-doneview]');
+    var fOpts = finishEl.querySelector('[data-finish-opts]');
+    for(var fi=0; fi<9; fi++){
+      var fd = document.createElement('span'); fd.className = 'quiz-dot'; fDotsWrap.appendChild(fd);
+    }
+    var fDots = Array.prototype.slice.call(fDotsWrap.children);
+    ['XS','S','M','L','XL'].forEach(function(label){
+      var o = document.createElement('div'); o.className = 'quiz-pill is-shown'; o.textContent = label; fOpts.appendChild(o);
+    });
+    function setFDots(doneCount, activeIdx){
+      fDots.forEach(function(d,i){
+        d.classList.toggle('is-done', i < doneCount);
+        d.classList.toggle('is-active', i === activeIdx);
+      });
+    }
+    function playFinish(){
+      setFDots(8, 8);
+      if(reduced){
+        setFDots(9, -1);
+        fQView.classList.add('is-hidden');
+        fDoneView.classList.remove('is-hidden');
+        return;
+      }
+      setTimeout(function(){
+        var picked = fOpts.children[2];
+        if(picked) picked.classList.add('is-picked');
+      }, 500);
+      setTimeout(function(){
+        fQView.style.opacity = 0;
+        setTimeout(function(){
+          fQView.classList.add('is-hidden');
+          fDoneView.classList.remove('is-hidden');
+          fDoneView.style.opacity = 0;
+          setFDots(9, -1);
+          requestAnimationFrame(function(){ fDoneView.style.opacity = 1; });
+        }, 350);
+      }, 2300);
+    }
+    if('IntersectionObserver' in window){
+      var fio = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){
+          if(e.isIntersecting){ playFinish(); fio.unobserve(e.target); }
+        });
+      }, { threshold: .5 });
+      fio.observe(finishEl);
+    } else {
+      playFinish();
+    }
+  }
+})();
+</script>
