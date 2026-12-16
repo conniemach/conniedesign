@@ -237,7 +237,7 @@
 /* live:ah-css */
   /* ---------- AI Audit hero: the model tags, a reviewer verifies ---------- */
   .ah{position:relative; height:430px; font-family:"Avenir Next","Nunito Sans",system-ui,sans-serif; color:#000;}
-  .ah-grid{position:absolute; left:0; right:0; top:14px; display:grid; grid-template-columns:repeat(3,1fr); gap:12px;}
+  .ah-grid{position:absolute; left:0; right:0; top:50%; transform:translateY(-50%); display:grid; grid-template-columns:repeat(3,1fr); gap:12px;}
   .ah-card{position:relative; background:#fff; border-radius:12px; padding:7px; box-shadow:0 10px 22px -12px rgba(23,24,27,.28); transition:box-shadow .4s ease, transform .4s ease;}
   .ah-img{position:relative; border-radius:7px; overflow:hidden; aspect-ratio:110/122; background:#F3F3F3;}
   .ah-img img{width:100%; height:100%; object-fit:cover; display:block;}
@@ -254,12 +254,6 @@
   .ah-card.is-ok .ah-mark{transform:scale(1); background:#3CC865;}
   .ah-card.is-fix .ah-mark{transform:scale(1); background:#FC3133;}
   .ah-card.is-fix{box-shadow:0 0 0 2px #FC3133, 0 12px 24px -12px rgba(252,49,51,.4);}
-  .ah-foot{position:absolute; left:50%; bottom:6px; transform:translateX(-50%); display:flex; align-items:center; gap:12px; background:#000; color:#fff; border-radius:999px; padding:9px 16px 9px 10px; font-size:12.5px; font-weight:600; white-space:nowrap; box-shadow:0 12px 26px -12px rgba(0,0,0,.5);}
-  .ah-foot .ah-ai{background:#2D66C0; border-radius:999px; padding:3px 9px; font-size:11px; letter-spacing:.4px;}
-  .ah-foot .ah-cad{display:flex; align-items:center; gap:6px;}
-  .ah-foot s{opacity:.55; text-decoration-thickness:1.5px;}
-  .ah-foot b{color:#3CC865;}
-  .ah-foot .ah-cnt{font-variant-numeric:tabular-nums; opacity:.8; font-weight:500;}
   @media (max-width:860px){ .ah{order:-1; width:100%; max-width:380px; margin:0 auto 1rem;} }
   @media (prefers-reduced-motion: reduce){ .ah-chip, .ah-mark, .ah-card{transition:none;} .ah-card.is-scan .ah-img::after{animation:none;} }
 
@@ -607,7 +601,7 @@
 
 /* /live:aam-js */
 /* live:ah-js */
-  /* AI Audit hero: the model tags each garment, a reviewer confirms or corrects it, then the cadence payoff */
+  /* AI Audit hero: the model tags each garment, a reviewer confirms or corrects it */
   (function(){
     var el = document.querySelector('[data-ah]'), src = document.getElementById('aam-assets');
     if(!el || !src) return;
@@ -616,17 +610,15 @@
     var OK = '<svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.3l2.3 2.3 4.7-5"/></svg>';
     var NO = '<svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 3l6 6M9 3L3 9"/></svg>';
     var cards = [[0,1],[2,1],[1,0],[0,1],[1,1],[0,1]]; // [garment, model was right?]
-    el.innerHTML = '<div class="ah-grid">' + cards.map(function(c){ return '<div class="ah-card"><div class="ah-img"><img alt="" src="' + A.g[c[0]] + '"></div><div class="ah-tag"><span class="ah-chip">AI · Edgy</span><span class="ah-mark">' + (c[1] ? OK : NO) + '</span></div></div>'; }).join('') + '</div>' +
-      '<div class="ah-foot"><span class="ah-ai">CLASS AUDIT</span><span class="ah-cnt" data-c>0 / 6 reviewed</span><span class="ah-cad">Audits: <s>weekly</s> → <b>quarterly</b></span></div>';
-    var els = Array.prototype.slice.call(el.querySelectorAll('.ah-card')), cnt = el.querySelector('[data-c]');
-    function finalState(){ els.forEach(function(e, i){ e.classList.add('is-tag', cards[i][1] ? 'is-ok' : 'is-fix'); if(!cards[i][1]) e.querySelector('.ah-chip').textContent = 'Not Edgy'; }); cnt.textContent = '6 / 6 reviewed'; }
+    el.innerHTML = '<div class="ah-grid">' + cards.map(function(c){ return '<div class="ah-card"><div class="ah-img"><img alt="" src="' + A.g[c[0]] + '"></div><div class="ah-tag"><span class="ah-chip">AI · Edgy</span><span class="ah-mark">' + (c[1] ? OK : NO) + '</span></div></div>'; }).join('') + '</div>';
+    var els = Array.prototype.slice.call(el.querySelectorAll('.ah-card'));
+    function finalState(){ els.forEach(function(e, i){ e.classList.add('is-tag', cards[i][1] ? 'is-ok' : 'is-fix'); if(!cards[i][1]) e.querySelector('.ah-chip').textContent = 'Not Edgy'; }); }
     if(reduced){ finalState(); return; }
     function run(){
-      els.forEach(function(e){ e.className = 'ah-card'; e.querySelector('.ah-chip').textContent = 'AI · Edgy'; }); cnt.textContent = '0 / 6 reviewed';
+      els.forEach(function(e){ e.className = 'ah-card'; e.querySelector('.ah-chip').textContent = 'AI · Edgy'; });
       els.forEach(function(e, i){ setTimeout(function(){ e.classList.add('is-scan'); setTimeout(function(){ e.classList.add('is-tag'); }, 450); }, 300 + i * 260); });
       els.forEach(function(e, i){ setTimeout(function(){
         if(cards[i][1]) e.classList.add('is-ok'); else { e.classList.add('is-fix'); e.querySelector('.ah-chip').textContent = 'Not Edgy'; }
-        cnt.textContent = (i + 1) + ' / 6 reviewed';
       }, 2400 + i * 420); });
       setTimeout(run, 2400 + 6 * 420 + 2600);
     }
