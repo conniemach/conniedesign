@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>AI-Powered Search Case Study</title>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -218,6 +219,7 @@
   @media (prefers-reduced-motion: reduce){
     .device-reveal, .device-suggestion, [data-device]{transition:none;}
   }
+  @media (min-width:861px){ .hero-inner{min-height:518px;} }
 </style>
 </style>
 
@@ -256,14 +258,12 @@
 <main class="wrap">
 
   <div class="section reveal">
-    <p class="eyebrow">Overview</p>
     <h2 class="h2">The problem</h2>
     <p class="p">Haverdash and The Ensemble are built on two different ideas of how people shop. Haverdash is a subscription closet that rotates with you. The Ensemble is designer rental for one specific moment, usually one that matters. The customers are different, and so is the urgency, but both platforms had the same problem: a search bar that only worked if you already knew the exact product name.</p>
     <p class="p">As design lead for this initiative, my job wasn't to swap out an icon. It was to figure out what search should actually do for two platforms that don't share a business model, let alone a customer.</p>
   </div>
 
   <div class="section reveal">
-    <p class="eyebrow">Goals</p>
     <h2 class="h2">What search needed to do</h2>
     <div class="goals">
       <div class="goal"><span class="goal-mark"></span><p>Be fast enough to be a real way to shop — not just a fallback for when browsing fails.</p></div>
@@ -273,7 +273,6 @@
   </div>
 
   <div class="section reveal">
-    <p class="eyebrow">Process</p>
     <h2 class="h2">How I approached it</h2>
     <p class="p">Before I opened Figma, I spent time looking at how search already worked at retail and tech brands people used every day. Whatever they expected from those experiences, they were going to bring into Haverdash and The Ensemble too, whether we had met those expectations yet or not.</p>
     <div class="steps">
@@ -286,13 +285,12 @@
   </div>
 
   <div class="section reveal">
-    <p class="eyebrow">Key decisions</p>
     <h2 class="h2">What I decided, and why</h2>
     <p class="p">The hardest part was never a single screen. It was making one search pattern feel native to two brands that don't sound anything alike. A few decisions mattered more than the rest:</p>
     <div class="decisions">
       <div class="decision">
         <p class="decision-title">One pattern, two voices</p>
-        <p class="decision-desc">Haverdash and The Ensemble ended up with the same underlying logic — the same suggestion engine, the same amount of information in each result — but each kept its own visual voice. It would have been easier to build two separate search experiences. I pushed for one that the team could actually maintain.</p>
+        <p class="decision-desc">Haverdash and The Ensemble share the same underlying logic: one suggestion engine and a consistent level of detail in every result, while each brand keeps its own visual identity. Building two separate search experiences would have been quicker up front, but I advocated for a single shared system that the team could maintain and evolve over time.</p>
         <div class="decision-visual brandbar-compare">
           <div class="brandbar-item">
             <div class="brandbar brandbar-haverdash">
@@ -323,7 +321,7 @@
       </div>
       <div class="decision">
         <p class="decision-title">Mobile-first, not mobile-only</p>
-        <p class="decision-desc">Most traffic came from mobile, so search had to be reachable in one tap without taking over the screen. Desktop got a more persistent version of the same idea, since it had the space for it.</p>
+        <p class="decision-desc">Most of our traffic came from mobile, so search needed to be reachable in a single tap without taking over the screen. On desktop, where there’s more room to work with, the same pattern became a persistent, always-available search bar.</p>
         <div class="decision-visual decision-visual-device brandbar-compare">
           <div class="brandbar-item">
             <div class="brandbar brandbar-mobile" data-device="mobile">
@@ -385,13 +383,12 @@
       </div>
       <div>
         <p class="decision-title">Open-ended input over rigid filters</p>
-        <p class="decision-desc">Real-time suggestions and autocomplete did the heavy lifting, but typing stayed open-ended. Nobody needed the exact right words to find what they wanted.</p>
+        <p class="decision-desc">Real-time suggestions and autocomplete guide people as they type, while the input itself stays open-ended. Shoppers can describe what they’re looking for in their own words and still arrive at the right results.</p>
       </div>
     </div>
   </div>
 
   <div class="section reveal">
-    <p class="eyebrow">Key screens</p>
     <h2 class="h2">One pattern, two platforms</h2>
     <p class="p p-muted">The same search logic, tailored to each brand's own look and customer: a sticky search bar on mobile, and one that stays open on desktop.</p>
     <div class="pair">
@@ -401,7 +398,6 @@
   </div>
 
   <div class="section reveal">
-    <p class="eyebrow">Impact</p>
     <h2 class="h2">What changed</h2>
     <p class="p">Across both platforms, search went from something you had to already know the right words for, to something fast and forgiving. People found products quicker, discovery improved because the suggestions were actually useful, and for the first time, search on both platforms felt like it came from the same team, without feeling like the same product.</p>
     <div class="outcomes-grid">
