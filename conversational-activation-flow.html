@@ -14,7 +14,9 @@
   img{max-width:100%;display:block;} a{color:inherit;} button{font:inherit;}
   .wrap{max-width:1040px; margin:0 auto; padding:0 1.5rem;}
   .eyebrow{text-transform:uppercase; letter-spacing:.1em; font-size:.74rem; font-weight:600; color:var(--accent);}
-  .topbar{display:flex; align-items:center; justify-content:space-between; width:100%; max-width:1040px; margin:0 auto; padding:2rem 1.5rem 1.5rem;}
+  .topbar{display:flex; align-items:center; justify-content:space-between; width:100%; max-width:1180px; margin:0 auto; padding:2.2rem 1.5rem 1.4rem; position:relative; z-index:2;}
+  .topbar > *{line-height:21px;}
+  .topbar{min-height:82px;} /* same row height as the homepage nav, so text centers on the same line */
   .back{font-size:.88rem; font-weight:600; color:var(--muted); text-decoration:none;}
   .back:hover{color:var(--ink);}
   .word{font-weight:700; font-size:.95rem;}
@@ -252,12 +254,11 @@
 /* /live:cq-css */
 </style>
 
+<section class="hero">
 <div class="topbar">
   <a class="back" href="index.html">← Back to Work</a>
   <span class="word">Connie Mach</span>
 </div>
-
-<section class="hero">
   <div class="hero-inner">
     <div>
       <p class="eyebrow">Conversational Activation Flow · Haverdash</p>
