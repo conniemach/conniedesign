@@ -353,7 +353,7 @@
       b.addEventListener('click', function(){ setMode(m); });
       modeBtns[m] = b; seg.appendChild(b);
     });
-    bar.appendChild(seg);
+    if(Object.keys(cfg.modes).length > 1) bar.appendChild(seg); else bar.appendChild(document.createElement('span'));
     var tabBtns = {};
     (cfg.tabs || []).forEach(function(t){
       var b = el('button','lp-tab', t.label); b.type = 'button';
